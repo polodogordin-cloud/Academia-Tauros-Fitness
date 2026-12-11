@@ -40,18 +40,24 @@ menu.addEventListener('click', (event) => {
 // Sem JavaScript, o conteúdo permanece visível normalmente.
 const textElements = document.querySelectorAll([
   'main h1', 'main h2', 'main h3', 'main p',
-  'main .section-tag', 'main .eyebrow', 'main .hero-bottom',
-  'main .actions .button', 'main .text-link', 'main .reel-label',
-  'main .plan-number', 'main .plan-card > a', 'main figcaption',
-  'main summary', 'main .cta .button', 'main .cta-side',
+  'main .section-tag', 'main .eyebrow', 'main .reel-label',
+  'main .plan-number', 'main figcaption', 'main .cta-side',
   'footer p', 'footer small', 'footer .footer-bottom'
 ].join(','));
+
+// O conteúdo só recebe o estado inicial quando há JavaScript; sem ele,
+// todos os textos continuam visíveis normalmente.
+textElements.forEach((element) => element.classList.add('text-pending'));
+function updateReveal(element, visible) {
+  element.classList.toggle('text-pending', !visible);
+  element.classList.toggle('text-enter', visible);
+}
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      entry.target.classList.toggle('text-enter', entry.isIntersecting);
+      updateReveal(entry.target, entry.isIntersecting);
     });
-  }, { threshold: 0, rootMargin: '0px 0px -30px 0px' });
+  }, { threshold: 0 });
   textElements.forEach((element) => observer.observe(element));
 } else {
   // Alternativa para navegadores antigos sem IntersectionObserver.
@@ -60,8 +66,8 @@ if ('IntersectionObserver' in window) {
     const height = window.innerHeight || document.documentElement.clientHeight;
     textElements.forEach((element) => {
       const rect = element.getBoundingClientRect();
-      const visible = rect.height > 0 && rect.top < height - 30 && rect.bottom > 0;
-      element.classList.toggle('text-enter', visible);
+      const visible = rect.height > 0 && rect.top < height && rect.bottom > 0;
+      updateReveal(element, visible);
     });
     scheduled = false;
   }
